@@ -640,8 +640,9 @@
   /// - ```typc "bottom"``` aligns the bottom edge of the note with the main text baseline.#note(alignment: "bottom")[Bottom\ ...]
   /// - ```typc "baseline"``` aligns the first baseline of the note with the main text baseline.#note(alignment: "baseline")[Baseline\ ...]
   /// - ```typc "top"``` aligns the top edge of the note with the main text baseline.#note(alignment: "top")[Top\ ...]
+  /// - ```typc "middle"``` aligns the (vertical) middle of the note with the main text baseline.#note(alignment: "Middle")[Middle\ ...]
   ///
-  /// -> "baseline" | "top" | "bottom"
+  /// -> "baseline" | "top" | "bottom" | "middle"
   alignment: "baseline",
   /// Inital vertical offset of the note, relative to the alignment point.
   /// The note may get shifted still to avoid other notes depending on @note.shift.
@@ -774,13 +775,16 @@
       measure(text(..text-style, sym.zws)).height
     } else if alignment == "top" {
       0pt
-    } else if alignment == "bottom" {
+    } else if alignment == "bottom" or alignment == "middle" {
       let width = if side == "left" {
         get-left().width
       } else {
         get-right().width
       }
-      measure(width: width, body).height
+      let height = measure(width: width, body).height
+      if alignment == "bottom" { height }
+      else if alignment == "middle" { height / 2 }
+      else { panic() }
     } else {
       panic("Unknown value for alignment")
     }
@@ -914,13 +918,13 @@
   /// #let notefigure = notefigure.with(shift: "ignore", show-caption: (number, caption) => block(outset: (left: 5cm), width: 100%, fill: oklch(70%, 0.1, 120deg, 20%), {
   ///   number; caption.supplement; [ ]; caption.counter.display(caption.numbering); caption.separator; caption.body
   /// }))
-  /// - ```typc "top"```, ```typc "bottom"``` work the same as @note.alignment.
+  /// - ```typc "top"```, ```typc "bottom"```, ```typc "middle"``` work the same as @note.alignment.
   /// - ```typc "baseline"``` aligns the first baseline of the _caption_ with the main text baseline.
   ///   #notefigure(rect(width: 100%, height: 2pt, stroke: 0.5pt + gray), alignment: "baseline", caption: [Baseline])
   /// - ```typc "caption-top"``` aligns the top of the caption with the main text baseline.
   ///   #notefigure(rect(width: 100%, height: 2pt, stroke: 0.5pt + gray), alignment: "caption-top", caption: [Caption-top])
   ///
-  /// -> "baseline" | "top" | "bottom" | "caption-top"
+  /// -> "baseline" | "top" | "bottom" | "middle" | "caption-top"
   alignment: "baseline",
   /// Inital vertical offset of the notefigure, relative to the alignment point.
   ///
